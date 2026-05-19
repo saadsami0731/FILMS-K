@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Films Stock Release Form</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f4f4; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+  .page { background: #fff; width: 720px; max-width: 100%; border-radius: 10px; box-shadow: 0 2px 16px rgba(0,0,0,0.10); padding: 2.5rem 2.5rem 2rem; }
+  .header { border-bottom: 1.5px solid #e0e0e0; padding-bottom: 1.25rem; margin-bottom: 1.5rem; text-align: center; }
+  .header h1 { font-size: 20px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1a1a1a; }
+  .header p { font-size: 12px; color: #888; margin-top: 3px; }
+
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.5rem; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.07em; }
+  .field-group input { font-size: 13px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #1a1a1a; width: 100%; transition: border-color 0.15s; }
+  .field-group input:focus { outline: none; border-color: #555; }
+  .print-val-field { display: none; }
+
+  /* City searchable dropdown */
+  .city-search-wrap { position: relative; }
+  .city-search-input { font-size: 13px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #1a1a1a; width: 100%; font-family: inherit; }
+  .city-search-input:focus { outline: none; border-color: #555; }
+  .city-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 999; max-height: 220px; overflow-y: auto; display: none; margin-top: 2px; }
+  .city-dropdown.open { display: block; }
+  .city-option { padding: 8px 12px; font-size: 13px; color: #1a1a1a; cursor: pointer; }
+  .city-option:hover { background: #f4f4f4; }
+  .city-option.no-match { color: #aaa; cursor: default; padding: 8px 12px; font-size: 12px; }
+
+  /* Films table */
+  .items-table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; font-size: 13px; table-layout: fixed; }
+  .items-table colgroup col:nth-child(1) { width: 32px; }
+  .items-table colgroup col:nth-child(2) { width: auto; }
+  .items-table colgroup col:nth-child(3) { width: 100px; }
+  .items-table colgroup col:nth-child(4) { width: 120px; }
+  .items-table colgroup col:nth-child(5) { width: 110px; }
+  .items-table th { font-size: 10px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.07em; padding: 8px 10px; border-bottom: 1.5px solid #e0e0e0; text-align: right; white-space: nowrap; }
+  .items-table th.left { text-align: left; }
+  .items-table td { padding: 9px 10px; border-bottom: 1px solid #f0f0f0; color: #1a1a1a; vertical-align: middle; text-align: right; }
+  .items-table td.left { text-align: left; }
+  .item-num { font-size: 11px; color: #aaa; font-weight: 600; }
+  .film-label { font-size: 13px; font-weight: 500; color: #1a1a1a; white-space: nowrap; }
+  .items-table input[type=number] { font-size: 13px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; color: #1a1a1a; text-align: right; width: 100%; }
+  .items-table input[type=number]:focus { outline: none; border-color: #555; background: #fff; }
+  .print-val { display: none; }
+
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  /* Mobile cards */
+  .mobile-items { display: none; }
+  .item-card { border: 1px solid #e8e8e8; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+  .item-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
+  .item-card-num { font-size: 11px; color: #aaa; font-weight: 600; min-width: 16px; }
+  .item-card-film { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .item-card-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .item-card-field label { font-size: 10px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 4px; }
+  .item-card-field input[type=number] { font-size: 14px; padding: 7px 8px; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; color: #1a1a1a; text-align: right; width: 100%; }
+  .item-card-field input[type=number]:focus { outline: none; border-color: #555; background: #fff; }
+  .item-card-total { font-size: 14px; font-weight: 600; color: #1a1a1a; padding-top: 6px; text-align: right; }
+
+  .value-row { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 0.9rem 0; border-top: 1.5px solid #e0e0e0; margin-bottom: 1.5rem; }
+  .value-label { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.07em; }
+  .value-amount { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+
+  .remarks-group { margin-bottom: 1.25rem; }
+  .remarks-input { font-size: 13px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #1a1a1a; width: 100%; font-family: inherit; resize: vertical; min-height: 50px; }
+  .remarks-input:focus { outline: none; border-color: #555; }
+  .remarks-print { display: none; }
+
+  .btn-row { display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-clear { font-size: 13px; padding: 9px 20px; border: 1px solid #ccc; border-radius: 7px; background: transparent; color: #666; cursor: pointer; }
+  .btn-clear:hover { background: #f4f4f4; }
+  .btn-print { font-size: 13px; padding: 9px 22px; border: 1px solid #1a1a1a; border-radius: 7px; background: #1a1a1a; color: #fff; cursor: pointer; font-weight: 600; }
+  .btn-print:hover { opacity: 0.82; }
+
+  .print-header-bar { display: none; }
+  .print-salesman-bottom { display: none; }
+
+  /* Mobile breakpoint */
+  @media (max-width: 540px) {
+    body { padding: 1rem 0.5rem; }
+    .page { padding: 1.25rem 1rem 1rem; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .desktop-table { display: none !important; }
+    .mobile-items { display: block; }
+    .btn-row { flex-direction: column; }
+    .btn-clear, .btn-print { width: 100%; text-align: center; }
+  }
+
+  /* Print */
+  @media print {
+    @page { size: A4; margin: 12mm 14mm; }
+    html, body { height: auto; min-height: unset; background: #fff; padding: 0; margin: 0; display: block; }
+    .page { box-shadow: none; border-radius: 0; width: 100%; max-width: 100%; padding: 0; page-break-after: avoid; page-break-inside: avoid; }
+    .btn-row { display: none; }
+    .header p { display: none; }
+    .header { margin-bottom: 0.8rem; padding-bottom: 0.6rem; text-align: center; }
+    .header h1 { text-align: center; }
+    .mobile-items { display: none !important; }
+    table.desktop-table { display: table !important; }
+    .meta-grid { margin-bottom: 0.8rem; gap: 8px; }
+    .value-row { padding: 0.5rem 0; margin-bottom: 0.8rem; }
+    input::placeholder { color: transparent; }
+    .items-table input[type=number] { display: none; }
+    .field-group input, .field-group select { display: none; }
+    .print-val { display: inline; font-size: 13px; color: #1a1a1a; }
+    .print-val-field { display: block; font-size: 13px; color: #1a1a1a; border-bottom: 1px solid #ccc; padding: 4px 2px; min-height: 22px; }
+
+    /* Hide Customer, City, Date field groups — replaced with header bar */
+    #customer-group-films, #province-group-films, #date-group-films { display: none !important; }
+    /* Hide top salesman name on print */
+    #salesman-top-films { display: none !important; }
+
+    /* Print header bar: Customer (highlighted) left, Date right */
+    .print-header-bar { display: flex !important; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; gap: 12px; }
+    .print-header-bar .phb-customer { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .print-header-bar .phb-label { font-size: 10px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.07em; }
+    .print-header-bar .phb-name { font-size: 18px; font-weight: 600; color: #1a1a1a; background: #fff59d; padding: 4px 8px; display: inline-block; align-self: flex-start; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-header-bar .phb-date { font-size: 18px; font-weight: 600; color: #1a1a1a; padding: 4px 0; white-space: nowrap; align-self: flex-end; }
+    .print-header-bar .phb-date-label { font-weight: 600; color: #1a1a1a; }
+
+    /* Salesman name at bottom on print */
+    .print-salesman-bottom { display: flex !important; justify-content: flex-end; margin-top: 1.2rem; padding-top: 0.8rem; border-top: 0.5px solid #e0e0e0; gap: 14px; align-items: baseline; }
+    .print-salesman-bottom .ps-label { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.07em; }
+    .print-salesman-bottom .ps-name { font-size: 14px; font-weight: 600; color: #1a1a1a; min-width: 200px; border-bottom: 1px solid #ccc; padding: 2px 6px; }
+
+    /* Remarks highlight */
+    .remarks-input { display: none !important; }
+    .remarks-group label { display: block; font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+    .remarks-print { display: block !important; font-size: 13px; color: #1a1a1a; padding: 8px 10px; background: #d6f5d6; min-height: 30px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>Stock Release Form — Films</h1>
+    <p>Fill in all fields then print / save as PDF</p>
+  </div>
+  <div class="meta-grid">
+    <div class="field-group" id="salesman-top-films" style="grid-column:1/-1">
+      <label>Salesman name</label>
+      <input type="text" id="salesman-name" placeholder="Enter your name" oninput="updateSalesmanFilms()" />
+      <span class="print-val-field" id="print-salesman-name"></span>
+    </div>
+    <div class="field-group" id="customer-group-films" style="grid-column:1/-1">
+      <label>Customer</label>
+      <input type="text" id="customer" placeholder="Enter customer name" oninput="updateCustomerCombinedFilms()" />
+      <span class="print-val-field" id="print-customer"></span>
+    </div>
+    <div class="field-group" id="province-group-films">
+      <label>City</label>
+      <div class="city-search-wrap">
+        <input type="text" class="city-search-input" id="province" placeholder="Search city..." oninput="filterCityDropdown('films')" onfocus="openCityDropdown('films')" autocomplete="off" />
+        <div class="city-dropdown" id="city-dd-films"></div>
+      </div>
+      <span class="print-val-field" id="print-province"></span>
+    </div>
+    <div class="field-group" id="date-group-films">
+      <label>Date</label>
+      <input type="date" id="date" oninput="updateDateFilms()" />
+      <span class="print-val-field" id="print-date"></span>
+    </div>
+  </div>
+  <div class="print-header-bar"><div class="phb-customer"><span class="phb-label">Customer</span><span class="phb-name" id="pcc-films"></span></div><div class="phb-date"><span class="phb-date-label">Date:</span> <span id="phd-films"></span></div></div>
+  <table class="items-table desktop-table">
+    <colgroup><col /><col /><col /><col /><col /></colgroup>
+    <thead><tr><th class="left">#</th><th class="left">Film type</th><th>Quantity</th><th>Unit price</th><th>Total price</th></tr></thead>
+    <tbody id="items-body-desktop"></tbody>
+  </table>
+  <div class="mobile-items" id="items-body-mobile"></div>
+  <div class="value-row">
+    <span class="value-label">Value of sale</span>
+    <span class="value-amount" id="grand-total">0</span>
+  </div>
+  <div class="field-group remarks-group">
+    <label>Remarks</label>
+    <textarea id="remarks-films" class="remarks-input" placeholder="Type any notes here..." rows="2" oninput="updateRemarksFilms()"></textarea>
+    <span class="print-val-field remarks-print" id="print-remarks-films"></span>
+  </div>
+  <div class="print-salesman-bottom">
+    <span class="ps-label">Salesman name</span>
+    <span class="ps-name" id="ps-name-films"></span>
+  </div>
+  <div class="btn-row">
+    <button class="btn-clear" onclick="clearFilmsForm()">Clear</button>
+    <button class="btn-print" onclick="triggerPrint()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<script>
+  const FILMS_ITEMS = [
+    { id: 1, film: 'DT5B 14 X 17' },
+    { id: 2, film: 'DT5B 14 X 14' },
+    { id: 3, film: 'DT5B 10 X 12' },
+    { id: 4, film: 'DT5B 8 X 10'  },
+  ];
+  const CITIES = ["Erbil","Sulaimania","Duhok","Kerkuk"];
+
+  function localDate() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function buildFilmsTable() {
+    const tb = document.getElementById('items-body-desktop');
+    FILMS_ITEMS.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="left"><span class="item-num">${item.id}</span></td>
+        <td class="left"><span class="film-label">${item.film}</span></td>
+        <td><input type="number" id="qty-${item.id}" min="0" placeholder="0" oninput="recalcFilms()" /><span class="print-val" id="print-qty-${item.id}"></span></td>
+        <td><input type="number" id="up-${item.id}" min="0" step="0.01" placeholder="0.00" oninput="recalcFilms()" /><span class="print-val" id="print-up-${item.id}"></span></td>
+        <td id="tot-${item.id}" style="font-weight:600">—</td>`;
+      tb.appendChild(tr);
+    });
+    const mb = document.getElementById('items-body-mobile');
+    FILMS_ITEMS.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-card-header"><span class="item-card-num">${item.id}</span><span class="item-card-film">${item.film}</span></div>
+        <div class="item-card-fields">
+          <div class="item-card-field"><label>Quantity</label><input type="number" id="mqty-${item.id}" min="0" placeholder="0" oninput="recalcFilmsMobile()" /></div>
+          <div class="item-card-field"><label>Unit price</label><input type="number" id="mup-${item.id}" min="0" step="0.01" placeholder="0.00" oninput="recalcFilmsMobile()" /></div>
+          <div class="item-card-field"><label>Total price</label><div class="item-card-total" id="mtot-${item.id}">—</div></div>
+        </div>`;
+      mb.appendChild(card);
+    });
+    document.getElementById('date').value = localDate();
+    document.getElementById('print-date').textContent = localDate();
+    document.getElementById('phd-films').textContent = localDate();
+  }
+
+  function recalcFilms() {
+    let grand = 0;
+    FILMS_ITEMS.forEach(item => {
+      const qty = parseFloat(document.getElementById('qty-'+item.id).value)||0;
+      const up  = parseFloat(document.getElementById('up-' +item.id).value)||0;
+      const tot = qty*up;
+      document.getElementById('tot-'+item.id).textContent = (qty>0||up>0) ? Math.round(tot).toLocaleString() : '—';
+      document.getElementById('print-qty-'+item.id).textContent = qty>0 ? qty.toLocaleString() : '';
+      document.getElementById('print-up-' +item.id).textContent = up>0  ? Math.round(up).toLocaleString() : '';
+      grand += tot;
+    });
+    document.getElementById('grand-total').textContent = Math.round(grand).toLocaleString();
+  }
+
+  function recalcFilmsMobile() {
+    let grand = 0;
+    FILMS_ITEMS.forEach(item => {
+      const qty = parseFloat(document.getElementById('mqty-'+item.id).value)||0;
+      const up  = parseFloat(document.getElementById('mup-' +item.id).value)||0;
+      const tot = qty*up;
+      document.getElementById('mtot-'+item.id).textContent = (qty>0||up>0) ? Math.round(tot).toLocaleString() : '—';
+      document.getElementById('tot-' +item.id).textContent = (qty>0||up>0) ? Math.round(tot).toLocaleString() : '—';
+      document.getElementById('print-qty-'+item.id).textContent = qty>0 ? qty.toLocaleString() : '';
+      document.getElementById('print-up-' +item.id).textContent = up>0  ? Math.round(up).toLocaleString() : '';
+      grand += tot;
+    });
+    document.getElementById('grand-total').textContent = Math.round(grand).toLocaleString();
+  }
+
+  function updateSalesmanFilms() {
+    const v = document.getElementById('salesman-name').value;
+    document.getElementById('print-salesman-name').textContent = v;
+    document.getElementById('ps-name-films').textContent = v;
+  }
+
+  function updateCustomerCombinedFilms() {
+    const c = document.getElementById('customer').value;
+    const p = document.getElementById('province').value;
+    document.getElementById('print-customer').textContent = c;
+    document.getElementById('print-province').textContent = p;
+    document.getElementById('pcc-films').textContent = c + (p ? ' - ' + p : '');
+  }
+
+  function updateDateFilms() {
+    const d = document.getElementById('date').value;
+    document.getElementById('print-date').textContent = d;
+    document.getElementById('phd-films').textContent = d;
+  }
+
+  function updateRemarksFilms() {
+    document.getElementById('print-remarks-films').textContent = document.getElementById('remarks-films').value;
+  }
+
+  // City searchable dropdown
+  function buildCityDropdown(form, query) {
+    const dd = document.getElementById('city-dd-' + form);
+    dd.innerHTML = '';
+    const q = (query || '').toLowerCase().trim();
+    const matches = q === '' ? CITIES : CITIES.filter(c => c.toLowerCase().includes(q));
+    if (matches.length === 0) {
+      const div = document.createElement('div');
+      div.className = 'city-option no-match';
+      div.textContent = 'No matching city';
+      dd.appendChild(div);
+    } else {
+      matches.forEach(city => {
+        const div = document.createElement('div');
+        div.className = 'city-option';
+        div.textContent = city;
+        div.onmousedown = () => selectCity(form, city);
+        dd.appendChild(div);
+      });
+    }
+    dd.classList.add('open');
+  }
+  function openCityDropdown(form) {
+    buildCityDropdown(form, document.getElementById('province').value);
+  }
+  function filterCityDropdown(form) {
+    buildCityDropdown(form, document.getElementById('province').value);
+    updateCustomerCombinedFilms();
+  }
+  function selectCity(form, city) {
+    document.getElementById('province').value = city;
+    document.getElementById('city-dd-' + form).classList.remove('open');
+    updateCustomerCombinedFilms();
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.city-search-wrap')) {
+      document.querySelectorAll('.city-dropdown').forEach(dd => dd.classList.remove('open'));
+    }
+  });
+
+  function clearFilmsForm() {
+    ['customer','province','salesman-name'].forEach(id => {
+      document.getElementById(id).value='';
+      const p = document.getElementById('print-'+id);
+      if (p) p.textContent='';
+    });
+    document.getElementById('date').value = localDate();
+    document.getElementById('print-date').textContent = localDate();
+    document.getElementById('phd-films').textContent = localDate();
+    document.getElementById('ps-name-films').textContent = '';
+    document.getElementById('pcc-films').textContent = '';
+    document.getElementById('remarks-films').value = '';
+    document.getElementById('print-remarks-films').textContent = '';
+    FILMS_ITEMS.forEach(item => {
+      document.getElementById('qty-'+item.id).value='';
+      document.getElementById('up-'+item.id).value='';
+      document.getElementById('tot-'+item.id).textContent='—';
+      document.getElementById('print-qty-'+item.id).textContent='';
+      document.getElementById('print-up-'+item.id).textContent='';
+      document.getElementById('mqty-'+item.id).value='';
+      document.getElementById('mup-'+item.id).value='';
+      document.getElementById('mtot-'+item.id).textContent='—';
+    });
+    document.getElementById('grand-total').textContent='0';
+  }
+
+  function triggerPrint() {
+    setTimeout(() => { window.print(); }, 80);
+  }
+
+  buildFilmsTable();
+</script>
+</body>
+</html>
